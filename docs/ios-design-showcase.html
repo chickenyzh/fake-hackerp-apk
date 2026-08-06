@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft Hack Menu - 新拟态风格演示</title>
+    <title>Minecraft Hack Menu - 独立面板模式</title>
     <style>
         * {
             margin: 0;
@@ -18,7 +18,6 @@
             min-height: 100vh;
             color: #FFFFFF;
             overflow: hidden;
-            position: relative;
         }
         
         /* 背景网格 */
@@ -29,345 +28,43 @@
             right: 0;
             bottom: 0;
             background-image: 
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
             pointer-events: none;
         }
         
-        /* 提示文字 */
+        /* 提示 */
         .hint {
             position: fixed;
-            bottom: 20px;
+            bottom: 15px;
             left: 50%;
             transform: translateX(-50%);
             color: #8E8E93;
-            font-size: 14px;
+            font-size: 12px;
             pointer-events: none;
-            opacity: 0.6;
-        }
-        
-        /* ===== 悬浮窗 ===== */
-        .floating-menu {
-            position: fixed;
-            width: 340px;
-            background: rgba(28, 28, 30, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            transition: box-shadow 0.3s;
-        }
-        
-        .floating-menu.dragging {
-            box-shadow: 0 20px 60px rgba(0, 122, 255, 0.3);
-        }
-        
-        /* 标题栏 - 可拖动 */
-        .title-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 16px;
-            cursor: move;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(44, 44, 46, 0.5);
-            border-radius: 20px 20px 0 0;
-        }
-        
-        .title-bar:hover {
-            background: rgba(0, 122, 255, 0.1);
-        }
-        
-        .title-bar-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .logo {
-            width: 32px;
-            height: 32px;
-            background: linear-gradient(135deg, #007AFF, #0051D5);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            font-weight: bold;
-        }
-        
-        .title-text {
-            font-size: 15px;
-            font-weight: 600;
-            color: #FFFFFF;
-        }
-        
-        .collapse-btn {
-            width: 28px;
-            height: 28px;
-            background: #2C2C2E;
-            border: none;
-            border-radius: 8px;
-            color: #8E8E93;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .collapse-btn:hover {
-            background: #007AFF;
-            color: white;
-        }
-        
-        /* 内容区 */
-        .menu-content {
-            max-height: 500px;
-            overflow: hidden;
-            transition: max-height 0.3s ease-out;
-        }
-        
-        .menu-content.collapsed {
-            max-height: 0;
-        }
-        
-        /* 导航栏 */
-        .nav-tabs {
-            display: flex;
-            gap: 6px;
-            padding: 12px;
-            overflow-x: auto;
-        }
-        
-        .nav-tabs::-webkit-scrollbar {
-            display: none;
-        }
-        
-        .nav-tab {
-            background: transparent;
-            color: #8E8E93;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-size: 13px;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .nav-tab:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-        
-        .nav-tab.active {
-            background: #007AFF;
-            color: white;
-        }
-        
-        /* 搜索栏 */
-        .search-bar {
-            display: flex;
-            gap: 8px;
-            padding: 0 12px 12px;
-        }
-        
-        .search-input {
-            flex: 1;
-            background: #2C2C2E;
-            border: none;
-            border-radius: 12px;
-            padding: 10px 14px;
-            color: white;
-            font-size: 13px;
-        }
-        
-        .search-input::placeholder {
-            color: #8E8E93;
-        }
-        
-        .search-input:focus {
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.3);
-        }
-        
-        /* 功能网格 */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            padding: 0 12px 12px;
-        }
-        
-        .feature-card {
-            background: rgba(44, 44, 46, 0.6);
-            border-radius: 16px;
-            padding: 12px;
-        }
-        
-        .category-title {
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-        
-        .category-title.blue { color: #007AFF; }
-        .category-title.green { color: #34C759; }
-        .category-title.orange { color: #FF9500; }
-        .category-title.purple { color: #AF52DE; }
-        .category-title.red { color: #FF3B30; }
-        .category-title.gray { color: #8E8E93; }
-        
-        .buttons-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-        }
-        
-        .feature-button {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            padding: 4px;
-        }
-        
-        .button-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #5A5A5A, #3A3A3A);
-            box-shadow: 
-                3px 3px 6px rgba(0, 0, 0, 0.3),
-                -2px -2px 5px rgba(255, 255, 255, 0.08);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-        }
-        
-        .button-icon::before {
-            content: '';
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            right: 40%;
-            bottom: 40%;
-            background: linear-gradient(145deg, rgba(255,255,255,0.15), transparent);
-            border-radius: 50%;
-        }
-        
-        .button-icon.active {
-            background: radial-gradient(circle at 35% 35%, #3399FF, #007AFF);
-            box-shadow: 
-                inset 2px 2px 4px rgba(0, 0, 0, 0.3),
-                inset -2px -2px 4px rgba(255, 255, 255, 0.1),
-                0 0 15px rgba(0, 122, 255, 0.5);
-        }
-        
-        .button-icon.active::before {
-            background: linear-gradient(145deg, rgba(255,255,255,0.25), transparent);
-        }
-        
-        .button-name {
-            font-size: 9px;
-            color: white;
-            text-align: center;
+            opacity: 0.5;
         }
         
         /* ===== 状态面板 - 固定右上角 ===== */
         .status-panel {
             position: fixed;
-            top: 20px;
-            right: 20px;
+            top: 15px;
+            right: 15px;
             background: rgba(28, 28, 30, 0.95);
             backdrop-filter: blur(20px);
-            border-radius: 16px;
+            border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-        
-        /* ===== 横屏适配 ===== */
-        @media screen and (orientation: landscape) {
-            .floating-menu {
-                width: 480px;
-                max-height: 90vh;
-            }
-            
-            .menu-content {
-                max-height: 70vh;
-            }
-            
-            .features-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-            
-            .button-icon {
-                width: 48px;
-                height: 48px;
-            }
-            
-            .button-name {
-                font-size: 10px;
-            }
-            
-            .status-panel {
-                top: 10px;
-                right: 10px;
-                max-height: calc(100vh - 20px);
-            }
-        }
-        
-        /* ===== 超宽屏适配 ===== */
-        @media screen and (min-width: 1200px) and (orientation: landscape) {
-            .floating-menu {
-                width: 600px;
-            }
-            
-            .features-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-        
-        /* ===== 窄横屏适配 ===== */
-        @media screen and (max-height: 500px) and (orientation: landscape) {
-            .floating-menu {
-                width: 420px;
-            }
-            
-            .menu-content {
-                max-height: 60vh;
-            }
-            
-            .category-title {
-                font-size: 11px;
-                margin-bottom: 6px;
-            }
-            
-            .button-icon {
-                width: 40px;
-                height: 40px;
-            }
-            
-            .button-name {
-                font-size: 8px;
-            }
-            
-            .nav-tab {
-                padding: 6px 12px;
-                font-size: 12px;
-            }
-        }
-            min-width: 160px;
-            max-width: 200px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            min-width: 150px;
+            max-width: 180px;
             max-height: 400px;
             overflow-y: auto;
-            z-index: 999;
+            z-index: 9999;
         }
         
         .status-panel::-webkit-scrollbar {
-            width: 4px;
+            width: 3px;
         }
         
         .status-panel::-webkit-scrollbar-thumb {
@@ -376,9 +73,9 @@
         }
         
         .status-header {
-            padding: 12px 14px;
+            padding: 10px 12px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             color: #007AFF;
             position: sticky;
@@ -387,37 +84,187 @@
         }
         
         .status-list {
-            padding: 8px;
+            padding: 6px;
         }
         
         .status-item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            padding: 6px 8px;
+            gap: 5px;
+            padding: 5px 6px;
             color: white;
-            font-size: 12px;
-            border-radius: 8px;
-            transition: background 0.2s;
-        }
-        
-        .status-item:hover {
-            background: rgba(255, 255, 255, 0.05);
+            font-size: 11px;
+            border-radius: 6px;
         }
         
         .status-dot {
-            width: 6px;
-            height: 6px;
+            width: 5px;
+            height: 5px;
             border-radius: 50%;
             background: #007AFF;
-            box-shadow: 0 0 8px rgba(0, 122, 255, 0.5);
+            box-shadow: 0 0 6px rgba(0, 122, 255, 0.5);
         }
         
         .status-empty {
-            padding: 20px;
+            padding: 15px;
             text-align: center;
             color: #8E8E93;
-            font-size: 12px;
+            font-size: 11px;
+        }
+        
+        /* ===== 独立分类面板 ===== */
+        .category-panel {
+            position: fixed;
+            width: 200px;
+            background: rgba(28, 28, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            transition: box-shadow 0.2s;
+        }
+        
+        .category-panel.dragging {
+            box-shadow: 0 15px 50px rgba(0, 122, 255, 0.25);
+            border-color: rgba(0, 122, 255, 0.3);
+        }
+        
+        /* 面板标题栏 */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            cursor: move;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(44, 44, 46, 0.3);
+            border-radius: 14px 14px 0 0;
+        }
+        
+        .panel-header:hover {
+            background: rgba(44, 44, 46, 0.5);
+        }
+        
+        .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .panel-title.blue { color: #007AFF; }
+        .panel-title.green { color: #34C759; }
+        .panel-title.orange { color: #FF9500; }
+        .panel-title.purple { color: #AF52DE; }
+        .panel-title.red { color: #FF3B30; }
+        .panel-title.gray { color: #8E8E93; }
+        
+        .panel-toggle {
+            width: 22px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 6px;
+            color: #8E8E93;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .panel-toggle:hover {
+            background: rgba(0, 122, 255, 0.3);
+            color: white;
+        }
+        
+        /* 面板内容 */
+        .panel-content {
+            max-height: 280px;
+            overflow: hidden;
+            transition: max-height 0.25s ease-out;
+        }
+        
+        .panel-content.collapsed {
+            max-height: 0;
+        }
+        
+        /* 功能网格 - 3列 */
+        .feature-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 10px;
+        }
+        
+        .feature-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            padding: 3px;
+        }
+        
+        .btn-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #5A5A5A, #3A3A3A);
+            box-shadow: 
+                2px 2px 5px rgba(0, 0, 0, 0.3),
+                -1px -1px 3px rgba(255, 255, 255, 0.08);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .btn-icon::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 45%;
+            bottom: 45%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.12), transparent);
+            border-radius: 50%;
+        }
+        
+        .btn-icon.active {
+            background: radial-gradient(circle at 35% 35%, #3399FF, #007AFF);
+            box-shadow: 
+                inset 2px 2px 3px rgba(0, 0, 0, 0.3),
+                inset -1px -1px 3px rgba(255, 255, 255, 0.1),
+                0 0 12px rgba(0, 122, 255, 0.4);
+        }
+        
+        .btn-icon.active::before {
+            background: linear-gradient(145deg, rgba(255,255,255,0.2), transparent);
+        }
+        
+        .btn-name {
+            font-size: 8px;
+            color: white;
+            text-align: center;
+        }
+        
+        /* ===== 横屏适配 ===== */
+        @media screen and (orientation: landscape) {
+            .category-panel {
+                width: 240px;
+            }
+            
+            .panel-content {
+                max-height: 350px;
+            }
+            
+            .btn-icon {
+                width: 46px;
+                height: 46px;
+            }
+            
+            .btn-name {
+                font-size: 9px;
+            }
         }
     </style>
 </head>
@@ -425,178 +272,94 @@
     <div class="grid-bg"></div>
     
     <!-- 状态面板 - 固定右上角 -->
-    <div class="status-panel" id="statusPanel">
+    <div class="status-panel">
         <div class="status-header">⚡ 已启用 (<span id="enabledCount">0</span>)</div>
         <div class="status-list" id="statusList">
             <div class="status-empty">暂无启用功能</div>
         </div>
     </div>
     
-    <!-- 悬浮窗 -->
-    <div class="floating-menu" id="floatingMenu">
-        <!-- 标题栏 - 可拖动 -->
-        <div class="title-bar" id="titleBar">
-            <div class="title-bar-left">
-                <div class="logo">M</div>
-                <span class="title-text">Hack Menu</span>
-            </div>
-            <button class="collapse-btn" id="collapseBtn" title="点击收起">−</button>
+    <!-- 战斗面板 -->
+    <div class="category-panel" id="panel-combat" style="left: 20px; top: 60px;">
+        <div class="panel-header" data-panel="combat">
+            <span class="panel-title blue">⚡ 战斗</span>
+            <button class="panel-toggle" onclick="togglePanel('combat')">−</button>
         </div>
-        
-        <!-- 内容区 -->
-        <div class="menu-content" id="menuContent">
-            <!-- 导航栏 -->
-            <div class="nav-tabs">
-                <button class="nav-tab active">模块</button>
-                <button class="nav-tab">设置</button>
-                <button class="nav-tab">HUD</button>
-                <button class="nav-tab">配置</button>
-                <button class="nav-tab">宏</button>
-            </div>
-            
-            <!-- 搜索栏 -->
-            <div class="search-bar">
-                <input type="text" class="search-input" placeholder="搜索功能..." id="searchInput">
-            </div>
-            
-            <!-- 功能网格 -->
-            <div class="features-grid" id="featuresGrid">
-                <!-- 战斗 -->
-                <div class="feature-card" data-category="combat">
-                    <div class="category-title blue">⚡ 战斗</div>
-                    <div class="buttons-grid">
-                        <div class="feature-button" data-name="刀刀暴击" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">刀刀暴击</span>
-                        </div>
-                        <div class="feature-button" data-name="杀戮光环" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">杀戮光环</span>
-                        </div>
-                        <div class="feature-button" data-name="投弹人" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">投弹人</span>
-                        </div>
-                        <div class="feature-button" data-name="攻击范围" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">攻击范围</span>
-                        </div>
-                        <div class="feature-button" data-name="自动防御" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">自动防御</span>
-                        </div>
-                        <div class="feature-button" data-name="无限生命" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">无限生命</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 移动 -->
-                <div class="feature-card" data-category="movement">
-                    <div class="category-title green">✈ 移动</div>
-                    <div class="buttons-grid">
-                        <div class="feature-button" data-name="飞行" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">飞行</span>
-                        </div>
-                        <div class="feature-button" data-name="速度" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">速度</span>
-                        </div>
-                        <div class="feature-button" data-name="传送" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">传送</span>
-                        </div>
-                        <div class="feature-button" data-name="穿墙" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">穿墙</span>
-                        </div>
-                        <div class="feature-button" data-name="高跳" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">高跳</span>
-                        </div>
-                        <div class="feature-button" data-name="蜘蛛爬墙" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">蜘蛛爬墙</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 玩家 -->
-                <div class="feature-card" data-category="player">
-                    <div class="category-title orange">👤 玩家</div>
-                    <div class="buttons-grid">
-                        <div class="feature-button" data-name="自动工具" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">自动工具</span>
-                        </div>
-                        <div class="feature-button" data-name="自动进食" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">自动进食</span>
-                        </div>
-                        <div class="feature-button" data-name="自动钓鱼" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">自动钓鱼</span>
-                        </div>
-                        <div class="feature-button" data-name="背包整理" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">背包整理</span>
-                        </div>
-                        <div class="feature-button" data-name="自动挖矿" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">自动挖矿</span>
-                        </div>
-                        <div class="feature-button" data-name="自动农场" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">自动农场</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 视觉 -->
-                <div class="feature-card" data-category="visual">
-                    <div class="category-title purple">👁 视觉</div>
-                    <div class="buttons-grid">
-                        <div class="feature-button" data-name="透视" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">透视</span>
-                        </div>
-                        <div class="feature-button" data-name="夜视" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">夜视</span>
-                        </div>
-                        <div class="feature-button" data-name="轨迹线" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">轨迹线</span>
-                        </div>
-                        <div class="feature-button" data-name="自由视角" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">自由视角</span>
-                        </div>
-                        <div class="feature-button" data-name="缩放" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">缩放</span>
-                        </div>
-                        <div class="feature-button" data-name="无雾" onclick="toggleFeature(this)">
-                            <div class="button-icon"></div>
-                            <span class="button-name">无雾</span>
-                        </div>
-                    </div>
-                </div>
+        <div class="panel-content" id="content-combat">
+            <div class="feature-grid-3">
+                <div class="feature-btn" data-name="刀刀暴击" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">刀刀暴击</span></div>
+                <div class="feature-btn" data-name="杀戮光环" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">杀戮光环</span></div>
+                <div class="feature-btn" data-name="投弹人" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">投弹人</span></div>
+                <div class="feature-btn" data-name="攻击范围" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">攻击范围</span></div>
+                <div class="feature-btn" data-name="自动防御" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">自动防御</span></div>
+                <div class="feature-btn" data-name="无限生命" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">无限生命</span></div>
             </div>
         </div>
     </div>
     
-    <div class="hint">💡 拖动标题栏移动 · 点击 − 收起菜单</div>
+    <!-- 移动面板 -->
+    <div class="category-panel" id="panel-movement" style="left: 240px; top: 60px;">
+        <div class="panel-header" data-panel="movement">
+            <span class="panel-title green">✈ 移动</span>
+            <button class="panel-toggle" onclick="togglePanel('movement')">−</button>
+        </div>
+        <div class="panel-content" id="content-movement">
+            <div class="feature-grid-3">
+                <div class="feature-btn" data-name="飞行" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">飞行</span></div>
+                <div class="feature-btn" data-name="速度" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">速度</span></div>
+                <div class="feature-btn" data-name="传送" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">传送</span></div>
+                <div class="feature-btn" data-name="穿墙" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">穿墙</span></div>
+                <div class="feature-btn" data-name="高跳" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">高跳</span></div>
+                <div class="feature-btn" data-name="蜘蛛爬墙" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">蜘蛛爬墙</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 玩家面板 -->
+    <div class="category-panel" id="panel-player" style="left: 20px; top: 280px;">
+        <div class="panel-header" data-panel="player">
+            <span class="panel-title orange">👤 玩家</span>
+            <button class="panel-toggle" onclick="togglePanel('player')">−</button>
+        </div>
+        <div class="panel-content" id="content-player">
+            <div class="feature-grid-3">
+                <div class="feature-btn" data-name="自动工具" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">自动工具</span></div>
+                <div class="feature-btn" data-name="自动进食" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">自动进食</span></div>
+                <div class="feature-btn" data-name="自动钓鱼" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">自动钓鱼</span></div>
+                <div class="feature-btn" data-name="背包整理" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">背包整理</span></div>
+                <div class="feature-btn" data-name="自动挖矿" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">自动挖矿</span></div>
+                <div class="feature-btn" data-name="自动农场" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">自动农场</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 视觉面板 -->
+    <div class="category-panel" id="panel-visual" style="left: 240px; top: 280px;">
+        <div class="panel-header" data-panel="visual">
+            <span class="panel-title purple">👁 视觉</span>
+            <button class="panel-toggle" onclick="togglePanel('visual')">−</button>
+        </div>
+        <div class="panel-content" id="content-visual">
+            <div class="feature-grid-3">
+                <div class="feature-btn" data-name="透视" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">透视</span></div>
+                <div class="feature-btn" data-name="夜视" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">夜视</span></div>
+                <div class="feature-btn" data-name="轨迹线" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">轨迹线</span></div>
+                <div class="feature-btn" data-name="自由视角" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">自由视角</span></div>
+                <div class="feature-btn" data-name="缩放" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">缩放</span></div>
+                <div class="feature-btn" data-name="无雾" onclick="toggleFeature(this)"><div class="btn-icon"></div><span class="btn-name">无雾</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="hint">💡 每个面板独立拖动 · 点击 − 收起</div>
     
     <script>
-        // ===== 状态管理 =====
+        // 状态管理
         const enabledFeatures = new Set();
         
-        // ===== 功能开关 =====
+        // 功能开关
         function toggleFeature(button) {
-            const icon = button.querySelector('.button-icon');
+            const icon = button.querySelector('.btn-icon');
             const name = button.dataset.name;
             
             icon.classList.toggle('active');
@@ -610,127 +373,69 @@
             updateStatusPanel();
         }
         
-        // ===== 更新状态面板 =====
+        // 更新状态面板
         function updateStatusPanel() {
-            const countEl = document.getElementById('enabledCount');
+            document.getElementById('enabledCount').textContent = enabledFeatures.size;
             const listEl = document.getElementById('statusList');
-            
-            countEl.textContent = enabledFeatures.size;
             
             if (enabledFeatures.size === 0) {
                 listEl.innerHTML = '<div class="status-empty">暂无启用功能</div>';
             } else {
                 listEl.innerHTML = Array.from(enabledFeatures)
-                    .map(name => `
-                        <div class="status-item">
-                            <span class="status-dot"></span>
-                            <span>${name}</span>
-                        </div>
-                    `).join('');
+                    .map(name => `<div class="status-item"><span class="status-dot"></span><span>${name}</span></div>`)
+                    .join('');
             }
         }
         
-        // ===== 拖动功能 =====
-        const floatingMenu = document.getElementById('floatingMenu');
-        const titleBar = document.getElementById('titleBar');
-        let isDragging = false;
-        let startX, startY, startLeft, startTop;
+        // 面板收起/展开
+        function togglePanel(panelId) {
+            const content = document.getElementById('content-' + panelId);
+            const btn = content.previousElementSibling.querySelector('.panel-toggle');
+            
+            content.classList.toggle('collapsed');
+            btn.textContent = content.classList.contains('collapsed') ? '+' : '−';
+        }
         
-        // 初始化位置
-        floatingMenu.style.left = '50px';
-        floatingMenu.style.top = '80px';
+        // 拖动功能
+        let dragState = { isDragging: false, panel: null, startX: 0, startY: 0, startLeft: 0, startTop: 0 };
         
-        titleBar.addEventListener('mousedown', (e) => {
-            if (e.target === document.getElementById('collapseBtn')) return;
-            
-            isDragging = true;
-            floatingMenu.classList.add('dragging');
-            
-            startX = e.clientX;
-            startY = e.clientY;
-            startLeft = floatingMenu.offsetLeft;
-            startTop = floatingMenu.offsetTop;
-            
-            e.preventDefault();
+        document.querySelectorAll('.panel-header').forEach(header => {
+            header.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('panel-toggle')) return;
+                
+                const panel = header.parentElement;
+                dragState = {
+                    isDragging: true,
+                    panel: panel,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    startLeft: panel.offsetLeft,
+                    startTop: panel.offsetTop
+                };
+                
+                panel.classList.add('dragging');
+                e.preventDefault();
+            });
         });
         
         document.addEventListener('mousemove', (e) => {
-            if (!isDragging) return;
+            if (!dragState.isDragging) return;
             
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
+            const dx = e.clientX - dragState.startX;
+            const dy = e.clientY - dragState.startY;
             
-            let newLeft = startLeft + dx;
-            let newTop = startTop + dy;
+            let newLeft = Math.max(0, Math.min(window.innerWidth - dragState.panel.offsetWidth, dragState.startLeft + dx));
+            let newTop = Math.max(0, Math.min(window.innerHeight - dragState.panel.offsetHeight, dragState.startTop + dy));
             
-            // 边界限制
-            newLeft = Math.max(0, Math.min(window.innerWidth - floatingMenu.offsetWidth, newLeft));
-            newTop = Math.max(0, Math.min(window.innerHeight - floatingMenu.offsetHeight, newTop));
-            
-            floatingMenu.style.left = newLeft + 'px';
-            floatingMenu.style.top = newTop + 'px';
+            dragState.panel.style.left = newLeft + 'px';
+            dragState.panel.style.top = newTop + 'px';
         });
         
         document.addEventListener('mouseup', () => {
-            isDragging = false;
-            floatingMenu.classList.remove('dragging');
-        });
-        
-        // ===== 收起/展开 =====
-        const collapseBtn = document.getElementById('collapseBtn');
-        const menuContent = document.getElementById('menuContent');
-        let isCollapsed = false;
-        
-        collapseBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            isCollapsed = !isCollapsed;
-            
-            if (isCollapsed) {
-                menuContent.classList.add('collapsed');
-                collapseBtn.textContent = '+';
-                collapseBtn.title = '点击展开';
-            } else {
-                menuContent.classList.remove('collapsed');
-                collapseBtn.textContent = '−';
-                collapseBtn.title = '点击收起';
+            if (dragState.panel) {
+                dragState.panel.classList.remove('dragging');
             }
-        });
-        
-        // 双击标题栏也可以收起
-        titleBar.addEventListener('dblclick', (e) => {
-            if (e.target === collapseBtn) return;
-            collapseBtn.click();
-        });
-        
-        // ===== 导航标签切换 =====
-        document.querySelectorAll('.nav-tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-        
-        // ===== 搜索功能 =====
-        document.getElementById('searchInput').addEventListener('input', function(e) {
-            const query = e.target.value.toLowerCase();
-            
-            document.querySelectorAll('.feature-button').forEach(button => {
-                const name = button.dataset.name.toLowerCase();
-                const card = button.closest('.feature-card');
-                
-                if (query === '' || name.includes(query)) {
-                    button.style.display = '';
-                    card.style.display = '';
-                } else {
-                    button.style.display = 'none';
-                }
-            });
-            
-            // 隐藏空卡片
-            document.querySelectorAll('.feature-card').forEach(card => {
-                const buttons = card.querySelectorAll('.feature-button:not([style*="display: none"])');
-                card.style.display = buttons.length > 0 ? '' : 'none';
-            });
+            dragState.isDragging = false;
         });
     </script>
 </body>
