@@ -289,7 +289,10 @@ class FloatingMenuService : Service() {
 
         // 设置按钮大小 - 缩小一半
         val size = 40
-        container.layoutParams = GridLayout.LayoutParams(size, GridLayout.LayoutParams.WRAP_CONTENT)
+        val params = GridLayout.LayoutParams()
+        params.width = size
+        params.height = GridLayout.LayoutParams.WRAP_CONTENT
+        container.layoutParams = params
         container.setPadding(2, 2, 2, 4)
 
         // 圆角正方形按钮 - 毛玻璃风格
