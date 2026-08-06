@@ -401,21 +401,52 @@
         
         document.querySelectorAll('.panel-header').forEach(header => {
             header.addEventListener('mousedown', (e) => {
+                // 忽略收起按钮
                 if (e.target.classList.contains('panel-toggle')) return;
                 
                 const panel = header.parentElement;
+                
+                // 确保获取正确的初始位置
+                const rect = panel.getBoundingClientRect();
+                
                 dragState = {
                     isDragging: true,
                     panel: panel,
                     startX: e.clientX,
                     startY: e.clientY,
-                    startLeft: panel.offsetLeft,
-                    startTop: panel.offsetTop
+                    startLeft: rect.left,
+                    startTop: rect.top
                 };
                 
                 panel.classList.add('dragging');
+                panel.style.zIndex = '9999';
+                
                 e.preventDefault();
+                e.stopPropagation();
             });
+            
+            // 触摸支持
+            header.addEventListener('touchstart', (e) => {
+                if (e.target.classList.contains('panel-toggle')) return;
+                
+                const touch = e.touches[0];
+                const panel = header.parentElement;
+                const rect = panel.getBoundingClientRect();
+                
+                dragState = {
+                    isDragging: true,
+                    panel: panel,
+                    startX: touch.clientX,
+                    startY: touch.clientY,
+                    startLeft: rect.left,
+                    startTop: rect.top
+                };
+                
+                panel.classList.add('dragging');
+                panel.style.zIndex = '9999';
+                
+                e.preventDefault();
+            }, { passive: false });
         });
         
         document.addEventListener('mousemove', (e) => {
@@ -431,9 +462,35 @@
             dragState.panel.style.top = newTop + 'px';
         });
         
+        // 触摸移动
+        document.addEventListener('touchmove', (e) => {
+            if (!dragState.isDragging) return;
+            
+            const touch = e.touches[0];
+            const dx = touch.clientX - dragState.startX;
+            const dy = touch.clientY - dragState.startY;
+            
+            let newLeft = Math.max(0, Math.min(window.innerWidth - dragState.panel.offsetWidth, dragState.startLeft + dx));
+            let newTop = Math.max(0, Math.min(window.innerHeight - dragState.panel.offsetHeight, dragState.startTop + dy));
+            
+            dragState.panel.style.left = newLeft + 'px';
+            dragState.panel.style.top = newTop + 'px';
+            
+            e.preventDefault();
+        }, { passive: false });
+        
         document.addEventListener('mouseup', () => {
             if (dragState.panel) {
                 dragState.panel.classList.remove('dragging');
+                dragState.panel.style.zIndex = '1000';
+            }
+            dragState.isDragging = false;
+        });
+        
+        document.addEventListener('touchend', () => {
+            if (dragState.panel) {
+                dragState.panel.classList.remove('dragging');
+                dragState.panel.style.zIndex = '1000';
             }
             dragState.isDragging = false;
         });
