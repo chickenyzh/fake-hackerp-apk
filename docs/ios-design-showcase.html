@@ -357,10 +357,26 @@
         // 状态管理
         const enabledFeatures = new Set();
         
+        // 面板层级管理
+        let topZIndex = 1000;
+        
+        // 将面板置顶
+        function bringToFront(panel) {
+            topZIndex++;
+            document.querySelectorAll('.category-panel').forEach(p => {
+                p.style.zIndex = '1000';
+            });
+            panel.style.zIndex = topZIndex;
+        }
+        
         // 功能开关
         function toggleFeature(button) {
             const icon = button.querySelector('.btn-icon');
             const name = button.dataset.name;
+            const panel = button.closest('.category-panel');
+            
+            // 点击功能按钮时也置顶面板
+            if (panel) bringToFront(panel);
             
             icon.classList.toggle('active');
             
@@ -390,7 +406,11 @@
         // 面板收起/展开
         function togglePanel(panelId) {
             const content = document.getElementById('content-' + panelId);
+            const panel = content.parentElement;
             const btn = content.previousElementSibling.querySelector('.panel-toggle');
+            
+            // 点击收起按钮时也置顶面板
+            bringToFront(panel);
             
             content.classList.toggle('collapsed');
             btn.textContent = content.classList.contains('collapsed') ? '+' : '−';
@@ -406,6 +426,9 @@
                 
                 const panel = header.parentElement;
                 
+                // 置顶当前面板
+                bringToFront(panel);
+                
                 // 确保获取正确的初始位置
                 const rect = panel.getBoundingClientRect();
                 
@@ -419,7 +442,6 @@
                 };
                 
                 panel.classList.add('dragging');
-                panel.style.zIndex = '9999';
                 
                 e.preventDefault();
                 e.stopPropagation();
@@ -433,6 +455,9 @@
                 const panel = header.parentElement;
                 const rect = panel.getBoundingClientRect();
                 
+                // 置顶当前面板
+                bringToFront(panel);
+                
                 dragState = {
                     isDragging: true,
                     panel: panel,
@@ -443,7 +468,6 @@
                 };
                 
                 panel.classList.add('dragging');
-                panel.style.zIndex = '9999';
                 
                 e.preventDefault();
             }, { passive: false });
@@ -482,7 +506,6 @@
         document.addEventListener('mouseup', () => {
             if (dragState.panel) {
                 dragState.panel.classList.remove('dragging');
-                dragState.panel.style.zIndex = '1000';
             }
             dragState.isDragging = false;
         });
@@ -490,7 +513,6 @@
         document.addEventListener('touchend', () => {
             if (dragState.panel) {
                 dragState.panel.classList.remove('dragging');
-                dragState.panel.style.zIndex = '1000';
             }
             dragState.isDragging = false;
         });
