@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 新拟态风格 - 凹陷状态（激活）-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 内阴影（左上暗） -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#20000000" />
+        </shape>
+    </item>
+
+    <!-- 高光层（右下亮） -->
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="0dp"
+        android:bottom="0dp">
+        <shape android:shape="oval">
+            <solid android:color="#10FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 主背景 - 蓝色渐变 -->
+    <item
+        android:left="2dp"
+        android:top="2dp"
+        android:right="2dp"
+        android:bottom="2dp">
+        <shape android:shape="oval">
+            <!-- 蓝色渐变模拟发光 -->
+            <gradient
+                android:type="radial"
+                android:gradientRadius="25dp"
+                android:startColor="#3399FF"
+                android:endColor="#007AFF"
+                android:centerX="0.35"
+                android:centerY="0.35" />
+            <!-- 外发光边框 -->
+            <stroke
+                android:width="1dp"
+                android:color="#40FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

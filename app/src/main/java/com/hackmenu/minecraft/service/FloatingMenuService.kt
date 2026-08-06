@@ -273,8 +273,8 @@ class FloatingMenuService : Service() {
         return cardView
     }
 
-    // 创建功能按钮 - iOS风格圆形按钮
-    @SuppressLint("SetTextI18n")
+    // 创建功能按钮 - 新拟态风格（Neumorphism）带高光凹凸感
+    @SuppressLint("SetTextI18n", "UseCompatLoadingForDrawables")
     private fun createFeatureButton(feature: HackFeature): LinearLayout {
         val container = LinearLayout(this)
         container.orientation = LinearLayout.VERTICAL
@@ -285,21 +285,14 @@ class FloatingMenuService : Service() {
         container.layoutParams = GridLayout.LayoutParams(size, GridLayout.LayoutParams.WRAP_CONTENT)
         container.setPadding(4, 4, 4, 8)
 
-        // 圆形图标按钮
+        // 圆形图标按钮 - 使用新拟态背景
         val iconButton = View(this)
-        val iconSize = 50
+        val iconSize = 54 // 稍大一点以显示高光阴影效果
         val iconParams = LinearLayout.LayoutParams(iconSize, iconSize)
         iconButton.layoutParams = iconParams
 
-        // 根据状态设置背景
-        val bgDrawable = GradientDrawable()
-        bgDrawable.shape = GradientDrawable.OVAL
-        if (feature.enabled) {
-            bgDrawable.setColor(Color.parseColor("#007AFF")) // 蓝色激活
-        } else {
-            bgDrawable.setColor(Color.parseColor("#48484A")) // 灰色未激活
-        }
-        iconButton.background = bgDrawable
+        // 根据状态设置新拟态背景
+        updateButtonNeumorphismStyle(iconButton, feature.enabled)
 
         // 功能名称
         val nameText = TextView(this)
@@ -316,24 +309,16 @@ class FloatingMenuService : Service() {
         container.setOnClickListener {
             feature.enabled = !feature.enabled
 
-            // 更新按钮颜色 - 动画过渡
-            val colorFrom = if (feature.enabled) Color.parseColor("#48484A") else Color.parseColor("#007AFF")
-            val colorTo = if (feature.enabled) Color.parseColor("#007AFF") else Color.parseColor("#48484A")
+            // 更新新拟态样式
+            updateButtonNeumorphismStyle(iconButton, feature.enabled)
 
-            val colorAnimation = ValueAnimator.ofObject(ArgbEvaluator(), colorFrom, colorTo)
-            colorAnimation.duration = 250
-            colorAnimation.addUpdateListener { animator ->
-                bgDrawable.setColor(animator.animatedValue as Int)
-            }
-            colorAnimation.start()
-
-            // 缩放动画
+            // 缩放动画 - 增强凹凸感反馈
             val scaleAnimation = ScaleAnimation(
-                1f, 1.2f, 1f, 1.2f,
+                0.95f, 1.05f, 0.95f, 1.05f,
                 Animation.RELATIVE_TO_SELF, 0.5f,
                 Animation.RELATIVE_TO_SELF, 0.5f
             )
-            scaleAnimation.duration = 100
+            scaleAnimation.duration = 150
             scaleAnimation.repeatCount = 1
             scaleAnimation.repeatMode = Animation.REVERSE
             iconButton.startAnimation(scaleAnimation)
@@ -343,6 +328,18 @@ class FloatingMenuService : Service() {
         }
 
         return container
+    }
+
+    // 更新按钮的新拟态样式
+    @SuppressLint("UseCompatLoadingForDrawables")
+    private fun updateButtonNeumorphismStyle(button: View, enabled: Boolean) {
+        if (enabled) {
+            // 激活状态 - 凹陷效果（蓝色发光）
+            button.background = resources.getDrawable(R.drawable.feature_button_neumorphism_pressed, null)
+        } else {
+            // 未激活状态 - 凸起效果（灰色高光）
+            button.background = resources.getDrawable(R.drawable.feature_button_neumorphism, null)
+        }
     }
 
     // 过滤功能

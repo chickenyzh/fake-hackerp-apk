@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 新拟态风格 - 凸起状态（未激活）-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 外层阴影（右下） -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#1A000000" />
+            <padding
+                android:left="2dp"
+                android:top="2dp"
+                android:right="0dp"
+                android:bottom="0dp" />
+        </shape>
+    </item>
+
+    <!-- 内层阴影（左上高光） -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#40FFFFFF" />
+            <padding
+                android:left="0dp"
+                android:top="0dp"
+                android:right="2dp"
+                android:bottom="2dp" />
+        </shape>
+    </item>
+
+    <!-- 主背景 -->
+    <item
+        android:left="2dp"
+        android:top="2dp"
+        android:right="2dp"
+        android:bottom="2dp">
+        <shape android:shape="oval">
+            <!-- 渐变背景模拟曲面 -->
+            <gradient
+                android:type="radial"
+                android:gradientRadius="25dp"
+                android:startColor="#5A5A5A"
+                android:endColor="#3A3A3A"
+                android:centerX="0.3"
+                android:centerY="0.3" />
+        </shape>
+    </item>
+</layer-list>
