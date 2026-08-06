@@ -1,31 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base application theme. -->
+    <!-- iOS 风格暗色主题 -->
     <style name="Theme.MinecraftHackMenu" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">#7B68EE</item>
-        <item name="colorPrimaryVariant">#4A00E0</item>
-        <item name="colorOnPrimary">@android:color/white</item>
-        
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">#7B68EE</item>
-        <item name="colorSecondaryVariant">#4A00E0</item>
-        <item name="colorOnSecondary">@android:color/white</item>
-        
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">#0A0A14</item>
-        <item name="android:navigationBarColor">#0A0A14</item>
-        
-        <!-- Background color. -->
-        <item name="android:windowBackground">@android:color/black</item>
-        
-        <!-- Remove action bar -->
+        <!-- iOS蓝色作为主色 -->
+        <item name="colorPrimary">@color/blue</item>
+        <item name="colorPrimaryVariant">@color/blue</item>
+        <item name="colorOnPrimary">@color/text_primary</item>
+
+        <!-- 次要颜色 -->
+        <item name="colorSecondary">@color/purple</item>
+        <item name="colorSecondaryVariant">@color/purple</item>
+        <item name="colorOnSecondary">@color/text_primary</item>
+
+        <!-- 状态栏和导航栏 - iOS深灰背景 -->
+        <item name="android:statusBarColor">@color/background_dark</item>
+        <item name="android:navigationBarColor">@color/background_dark</item>
+
+        <!-- 背景 -->
+        <item name="android:windowBackground">@color/background_dark</item>
+
+        <!-- 无ActionBar -->
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+
+        <!-- 文字颜色 -->
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
-    
-    <!-- Switch text appearance -->
-    <style name="SwitchTextAppearance" parent="TextAppearance.AppCompat.Widget.Switch">
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textSize">12sp</item>
+
+    <!-- 圆形按钮样式 -->
+    <style name="FeatureButtonStyle">
+        <item name="android:layout_width">50dp</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:background">@drawable/feature_button_bg</item>
+        <item name="android:scaleType">center</item>
     </style>
 </resources>

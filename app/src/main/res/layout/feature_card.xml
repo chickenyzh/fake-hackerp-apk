@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 功能卡片布局 - iOS风格 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/glass_card_bg"
+    android:backgroundTint="#CC2C2C2E"
+    android:padding="12dp"
+    android:layout_margin="4dp">
+
+    <!-- 分类标题 -->
+    <TextView
+        android:id="@+id/category_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="战斗"
+        android:textColor="#007AFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <!-- 功能网格 - 3列 -->
+    <GridLayout
+        android:id="@+id/feature_buttons_grid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="3"
+        android:alignmentMode="alignBounds">
+
+        <!-- 功能按钮会动态添加 -->
+
+    </GridLayout>
+
+</LinearLayout>

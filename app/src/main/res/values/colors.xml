@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- iOS 风格配色系统 -->
+    <!-- 背景色 -->
+    <color name="background_dark">#1C1C1E</color>
+    <color name="background_card">#2C2C2E</color>
+    <color name="background_card_transparent">#CC2C2C2E</color>
+
+    <!-- 功能色 -->
+    <color name="blue">#007AFF</color>
+    <color name="green">#34C759</color>
+    <color name="orange">#FF9500</color>
+    <color name="purple">#AF52DE</color>
+    <color name="red">#FF3B30</color>
+
+    <!-- 状态色 -->
+    <color name="active">#007AFF</color>
+    <color name="inactive">#48484A</color>
+
+    <!-- 文字色 -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#8E8E93</color>
+    <color name="text_tertiary">#636366</color>
+
+    <!-- 边框色 -->
+    <color name="border_light">#33FFFFFF</color>
+    <color name="border_dark">#48484A</color>
+</resources>
