@@ -70,21 +70,22 @@ class FloatingMenuService : Service() {
         val button = Button(this)
         button.text = "feng"
         button.setTextColor(Color.WHITE)
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
         button.setTypeface(null, android.graphics.Typeface.BOLD)
         button.setAllCaps(false)
+        button.gravity = Gravity.CENTER
 
         val bg = GradientDrawable()
-        bg.setColor(Color.parseColor("#40FF6B6B"))
-        bg.cornerRadius = 12f
-        bg.setStroke(1, Color.parseColor("#4DFF6B6B"))
+        bg.setColor(Color.parseColor("#45FF6B6B")) // 提高不透明度
+        bg.cornerRadius = 14f
+        bg.setStroke(2, Color.parseColor("#55FF6B6B"))
         button.background = bg
 
         val params = createParams()
-        params.width = dp(80)
-        params.height = dp(24)
+        params.width = dp(85)
+        params.height = dp(26)
         params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        params.y = dp(8)
+        params.y = dp(12)
 
         windowManager?.addView(button, params)
         masterToggleView = button
@@ -128,16 +129,16 @@ class FloatingMenuService : Service() {
     @SuppressLint("ClickableViewAccessibility")
     private fun initPanels() {
         val positions = listOf(
-            Pair(dp(10), dp(30)),
-            Pair(dp(120), dp(30)),
-            Pair(dp(10), dp(140)),
-            Pair(dp(120), dp(140))
+            Pair(dp(10), dp(50)),
+            Pair(dp(130), dp(50)),
+            Pair(dp(10), dp(170)),
+            Pair(dp(130), dp(170))
         )
 
         panels.forEachIndexed { index, panel ->
             val panelView = createPanel(panel)
             val params = createParams()
-            params.width = dp(100)
+            params.width = dp(120)
             params.gravity = Gravity.TOP or Gravity.START
             params.x = positions[index].first
             params.y = positions[index].second
@@ -179,12 +180,12 @@ class FloatingMenuService : Service() {
     private fun createPanel(panel: PanelCategory): LinearLayout {
         val container = LinearLayout(this)
         container.orientation = LinearLayout.VERTICAL
-        container.setPadding(dp(5), dp(5), dp(5), dp(5))
+        container.setPadding(dp(6), dp(6), dp(6), dp(6))
 
         val bg = GradientDrawable()
-        bg.setColor(Color.parseColor("#14282828"))
-        bg.cornerRadius = dp(7).toFloat()
-        bg.setStroke(1, Color.parseColor("#2DFFFFFF"))
+        bg.setColor(Color.parseColor("#E0282828")) // 增加不透明度到88%
+        bg.cornerRadius = dp(8).toFloat()
+        bg.setStroke(1, Color.parseColor("#3DFFFFFF"))
         container.background = bg
 
         // 标题栏
@@ -194,29 +195,29 @@ class FloatingMenuService : Service() {
         header.tag = "header"
         
         val headerBg = GradientDrawable()
-        headerBg.setColor(Color.parseColor("#0DFFFFFF"))
-        headerBg.cornerRadius = dp(7).toFloat()
+        headerBg.setColor(Color.parseColor("#15FFFFFF"))
+        headerBg.cornerRadius = dp(8).toFloat()
         header.background = headerBg
-        header.setPadding(dp(3), dp(3), dp(3), dp(3))
+        header.setPadding(dp(4), dp(4), dp(4), dp(4))
 
         val title = TextView(this)
         title.text = panel.title
         title.setTextColor(Color.parseColor(panel.color))
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7f)
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
         title.setTypeface(null, android.graphics.Typeface.BOLD)
         header.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
         val toggleBtn = Button(this)
         toggleBtn.text = "−"
         toggleBtn.setTextColor(Color.parseColor("#8E8E93"))
-        toggleBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7f)
+        toggleBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
         toggleBtn.setPadding(0, 0, 0, 0)
         
         val btnBg = GradientDrawable()
-        btnBg.setColor(Color.parseColor("#1AFFFFFF"))
-        btnBg.cornerRadius = dp(3).toFloat()
+        btnBg.setColor(Color.parseColor("#20FFFFFF"))
+        btnBg.cornerRadius = dp(4).toFloat()
         toggleBtn.background = btnBg
-        toggleBtn.layoutParams = LinearLayout.LayoutParams(dp(11), dp(11))
+        toggleBtn.layoutParams = LinearLayout.LayoutParams(dp(14), dp(14))
         header.addView(toggleBtn)
 
         container.addView(header)
@@ -225,34 +226,34 @@ class FloatingMenuService : Service() {
         val grid = GridLayout(this)
         grid.columnCount = 3
         grid.rowCount = 2
-        grid.setPadding(dp(3), dp(3), dp(3), dp(3))
+        grid.setPadding(dp(4), dp(4), dp(4), dp(4))
 
         panel.features.forEach { feature ->
             val btnContainer = LinearLayout(this)
             btnContainer.orientation = LinearLayout.VERTICAL
             btnContainer.gravity = Gravity.CENTER
-            btnContainer.setPadding(dp(2), dp(2), dp(2), dp(2))
+            btnContainer.setPadding(dp(3), dp(3), dp(3), dp(3))
             btnContainer.layoutParams = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f))
 
             val icon = View(this)
             val iconBg = GradientDrawable()
-            iconBg.setColor(Color.parseColor("#2DFFFFFF"))
-            iconBg.cornerRadius = dp(4).toFloat()
-            iconBg.setStroke(1, Color.parseColor("#33FFFFFF"))
+            iconBg.setColor(Color.parseColor("#35FFFFFF"))
+            iconBg.cornerRadius = dp(5).toFloat()
+            iconBg.setStroke(1, Color.parseColor("#40FFFFFF"))
             icon.background = iconBg
-            icon.layoutParams = LinearLayout.LayoutParams(dp(21), dp(21))
+            icon.layoutParams = LinearLayout.LayoutParams(dp(28), dp(28))
             
             icon.setOnClickListener {
                 feature.enabled = !feature.enabled
                 val newBg = GradientDrawable()
                 if (feature.enabled) {
-                    newBg.setColor(Color.parseColor("#59007AFF"))
-                    newBg.setStroke(1, Color.parseColor("#99007AFF"))
+                    newBg.setColor(Color.parseColor("#60007AFF"))
+                    newBg.setStroke(1, Color.parseColor("#AA007AFF"))
                 } else {
-                    newBg.setColor(Color.parseColor("#2DFFFFFF"))
-                    newBg.setStroke(1, Color.parseColor("#33FFFFFF"))
+                    newBg.setColor(Color.parseColor("#35FFFFFF"))
+                    newBg.setStroke(1, Color.parseColor("#40FFFFFF"))
                 }
-                newBg.cornerRadius = dp(4).toFloat()
+                newBg.cornerRadius = dp(5).toFloat()
                 icon.background = newBg
                 
                 // Q弹动画
@@ -266,10 +267,11 @@ class FloatingMenuService : Service() {
             }
 
             val name = TextView(this)
-            name.text = feature.name.substring(0, 1.coerceAtMost(feature.name.length))
+            name.text = feature.name // 显示完整名称
             name.setTextColor(Color.WHITE)
-            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 4f)
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 6f)
             name.gravity = Gravity.CENTER
+            name.maxLines = 1
 
             btnContainer.addView(icon)
             btnContainer.addView(name)
@@ -278,10 +280,25 @@ class FloatingMenuService : Service() {
 
         container.addView(grid)
 
-        // 收起/展开
+        // 收起/展开动画
         toggleBtn.setOnClickListener {
-            grid.visibility = if (grid.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            toggleBtn.text = if (grid.visibility == View.VISIBLE) "−" else "+"
+            val isVisible = grid.visibility == View.VISIBLE
+            
+            if (isVisible) {
+                // 收起动画
+                val collapse = android.view.animation.AnimationUtils.loadAnimation(this, android.R.anim.fade_out)
+                collapse.duration = 150
+                grid.startAnimation(collapse)
+                grid.postDelayed({ grid.visibility = View.GONE }, 150)
+                toggleBtn.text = "+"
+            } else {
+                // 展开动画
+                grid.visibility = View.VISIBLE
+                val expand = android.view.animation.AnimationUtils.loadAnimation(this, android.R.anim.fade_in)
+                expand.duration = 150
+                grid.startAnimation(expand)
+                toggleBtn.text = "−"
+            }
         }
 
         return container
