@@ -27,7 +27,9 @@ class FloatingMenuService : Service() {
     private var windowManager: WindowManager? = null
     private var floatingView: View? = null
     private var statusView: View? = null
+    private var masterToggleView: View? = null
     private var isMenuExpanded = true
+    private var allPanelsVisible = true
 
     // 悬浮窗位置
     private var lastX = 0
@@ -113,6 +115,7 @@ class FloatingMenuService : Service() {
         super.onCreate()
         initFloatingWindow()
         initStatusWindow()
+        initMasterToggle()
     }
 
     override fun onBind(intent: android.content.Intent?): android.os.IBinder? {
@@ -277,32 +280,32 @@ class FloatingMenuService : Service() {
         return cardView
     }
 
-    // 创建功能按钮 - 新拟态风格（Neumorphism）带高光凹凸感
+    // 创建功能按钮 - 毛玻璃风格圆角正方形
     @SuppressLint("SetTextI18n", "UseCompatLoadingForDrawables")
     private fun createFeatureButton(feature: HackFeature): LinearLayout {
         val container = LinearLayout(this)
         container.orientation = LinearLayout.VERTICAL
         container.gravity = Gravity.CENTER
 
-        // 设置按钮大小
-        val size = 80
+        // 设置按钮大小 - 缩小一半
+        val size = 40
         container.layoutParams = GridLayout.LayoutParams(size, GridLayout.LayoutParams.WRAP_CONTENT)
-        container.setPadding(4, 4, 4, 8)
+        container.setPadding(2, 2, 2, 4)
 
-        // 圆形图标按钮 - 使用新拟态背景
+        // 圆角正方形按钮 - 毛玻璃风格
         val iconButton = View(this)
-        val iconSize = 54 // 稍大一点以显示高光阴影效果
+        val iconSize = 27 // 缩小一半
         val iconParams = LinearLayout.LayoutParams(iconSize, iconSize)
         iconButton.layoutParams = iconParams
 
-        // 根据状态设置新拟态背景
+        // 根据状态设置毛玻璃背景
         updateButtonNeumorphismStyle(iconButton, feature.enabled)
 
         // 功能名称
         val nameText = TextView(this)
         nameText.text = feature.name
         nameText.setTextColor(Color.parseColor("#FFFFFF"))
-        nameText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+        nameText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8f)
         nameText.gravity = Gravity.CENTER
         nameText.maxLines = 1
 
@@ -313,16 +316,16 @@ class FloatingMenuService : Service() {
         container.setOnClickListener {
             feature.enabled = !feature.enabled
 
-            // 更新新拟态样式
+            // 更新毛玻璃样式
             updateButtonNeumorphismStyle(iconButton, feature.enabled)
 
-            // 缩放动画 - 增强凹凸感反馈
+            // 缩放动画 - Q弹效果
             val scaleAnimation = ScaleAnimation(
-                0.95f, 1.05f, 0.95f, 1.05f,
+                0.92f, 1.08f, 0.92f, 1.08f,
                 Animation.RELATIVE_TO_SELF, 0.5f,
                 Animation.RELATIVE_TO_SELF, 0.5f
             )
-            scaleAnimation.duration = 150
+            scaleAnimation.duration = 200
             scaleAnimation.repeatCount = 1
             scaleAnimation.repeatMode = Animation.REVERSE
             iconButton.startAnimation(scaleAnimation)
@@ -443,6 +446,46 @@ class FloatingMenuService : Service() {
         }
     }
 
+    // 初始化主控按钮
+    @SuppressLint("ClickableViewAccessibility")
+    private fun initMasterToggle() {
+        val inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
+        masterToggleView = inflater.inflate(R.layout.master_toggle, null)
+
+        // 设置主控按钮参数（底部居中）
+        val params = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT
+            )
+        } else {
+            WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT
+            )
+        }
+
+        params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        params.y = 8
+
+        windowManager?.addView(masterToggleView, params)
+
+        // 点击切换所有面板显示/隐藏
+        masterToggleView?.setOnClickListener {
+            allPanelsVisible = !allPanelsVisible
+            floatingView?.visibility = if (allPanelsVisible) View.VISIBLE else View.GONE
+            // 状态面板保持显示
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         if (floatingView != null) {
@@ -450,6 +493,9 @@ class FloatingMenuService : Service() {
         }
         if (statusView != null) {
             windowManager?.removeView(statusView)
+        }
+        if (masterToggleView != null) {
+            windowManager?.removeView(masterToggleView)
         }
     }
 }

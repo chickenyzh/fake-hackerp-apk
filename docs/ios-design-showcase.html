@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft Hack Menu - 独立面板模式</title>
+    <title>Feng Box</title>
     <style>
         * {
             margin: 0;
@@ -14,12 +14,35 @@
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #1C1C1E 0%, #2C2C2E 100%);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
             min-height: 100vh;
             color: #FFFFFF;
             overflow: hidden;
+            position: relative;
         }
-        
+
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(0, 122, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(175, 82, 222, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, rgba(52, 199, 89, 0.1) 0%, transparent 35%);
+            animation: bgFloat 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
         /* 背景网格 */
         .grid-bg {
             position: fixed;
@@ -28,20 +51,21 @@
             right: 0;
             bottom: 0;
             background-image: 
-                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
             background-size: 40px 40px;
             pointer-events: none;
+            z-index: 1;
         }
         
         /* 提示 */
         .hint {
             position: fixed;
-            bottom: 15px;
+            bottom: 8px;
             left: 50%;
             transform: translateX(-50%);
             color: #8E8E93;
-            font-size: 12px;
+            font-size: 6px;
             pointer-events: none;
             opacity: 0.5;
         }
@@ -49,221 +73,311 @@
         /* ===== 状态面板 - 固定右上角 ===== */
         .status-panel {
             position: fixed;
-            top: 15px;
-            right: 15px;
-            background: rgba(28, 28, 30, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            min-width: 150px;
-            max-width: 180px;
-            max-height: 400px;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 
+                0 4px 16px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            min-width: 75px;
+            max-width: 90px;
+            max-height: 200px;
             overflow-y: auto;
             z-index: 9999;
         }
-        
+
         .status-panel::-webkit-scrollbar {
-            width: 3px;
+            width: 1.5px;
         }
-        
+
         .status-panel::-webkit-scrollbar-thumb {
-            background: #48484A;
-            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 1px;
         }
-        
+
         .status-header {
-            padding: 10px 12px;
+            padding: 5px 6px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 11px;
+            font-size: 5.5px;
             font-weight: 600;
             color: #007AFF;
             position: sticky;
             top: 0;
-            background: rgba(28, 28, 30, 0.95);
+            background: rgba(255, 255, 255, 0.05);
         }
-        
+
         .status-list {
-            padding: 6px;
+            padding: 3px;
         }
-        
+
         .status-item {
             display: flex;
             align-items: center;
-            gap: 5px;
-            padding: 5px 6px;
+            gap: 2.5px;
+            padding: 2.5px 3px;
             color: white;
-            font-size: 11px;
-            border-radius: 6px;
+            font-size: 5.5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 2px;
         }
-        
+
         .status-dot {
-            width: 5px;
-            height: 5px;
+            width: 2.5px;
+            height: 2.5px;
             border-radius: 50%;
             background: #007AFF;
-            box-shadow: 0 0 6px rgba(0, 122, 255, 0.5);
+            box-shadow: 0 0 3px rgba(0, 122, 255, 0.5);
         }
-        
+
         .status-empty {
-            padding: 15px;
+            padding: 7.5px;
             text-align: center;
             color: #8E8E93;
-            font-size: 11px;
+            font-size: 5.5px;
+        }
+
+        /* ===== 主控按钮 - 灵动岛风格 ===== */
+        .master-toggle {
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 24px;
+            background: rgba(255, 107, 107, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            box-shadow: 
+                0 2px 12px rgba(255, 107, 107, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 9px;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            cursor: pointer;
+            z-index: 99999;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .master-toggle:hover {
+            background: rgba(255, 107, 107, 0.35);
+            box-shadow: 
+                0 4px 16px rgba(255, 107, 107, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        .master-toggle:active {
+            transform: translateX(-50%) scale(0.95);
         }
         
         /* ===== 独立分类面板 ===== */
         .category-panel {
             position: fixed;
-            width: 200px;
-            background: rgba(28, 28, 30, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            width: 100px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 
+                0 4px 16px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
             z-index: 1000;
-            transition: box-shadow 0.2s;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
         }
-        
+
+        /* 收起状态的面板 - 只显示标题栏 */
+        .category-panel.collapsed-panel {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
         .category-panel.dragging {
-            box-shadow: 0 15px 50px rgba(0, 122, 255, 0.25);
-            border-color: rgba(0, 122, 255, 0.3);
+            box-shadow: 
+                0 8px 25px rgba(0, 122, 255, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border-color: rgba(0, 122, 255, 0.4);
+            background: rgba(255, 255, 255, 0.12);
         }
-        
+
         /* 面板标题栏 */
         .panel-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 10px 12px;
+            padding: 5px 6px;
             cursor: move;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(44, 44, 46, 0.3);
-            border-radius: 14px 14px 0 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 7px 7px 0 0;
+            transition: background 0.3s ease;
         }
-        
+
+        /* 收起状态 - 标题栏完整圆角和背景 */
+        .panel-header.collapsed-header {
+            border-radius: 7px;
+            border-bottom: none;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            box-shadow: 
+                0 4px 16px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
         .panel-header:hover {
-            background: rgba(44, 44, 46, 0.5);
+            background: rgba(255, 255, 255, 0.1);
         }
-        
+
         .panel-title {
-            font-size: 13px;
+            font-size: 7px;
             font-weight: 600;
         }
-        
+
         .panel-title.blue { color: #007AFF; }
         .panel-title.green { color: #34C759; }
         .panel-title.orange { color: #FF9500; }
         .panel-title.purple { color: #AF52DE; }
         .panel-title.red { color: #FF3B30; }
         .panel-title.gray { color: #8E8E93; }
-        
+
         .panel-toggle {
-            width: 22px;
-            height: 22px;
+            width: 11px;
+            height: 11px;
             background: rgba(255, 255, 255, 0.1);
             border: none;
-            border-radius: 6px;
+            border-radius: 3px;
             color: #8E8E93;
-            font-size: 14px;
+            font-size: 7px;
             cursor: pointer;
             transition: all 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        
+
         .panel-toggle:hover {
             background: rgba(0, 122, 255, 0.3);
             color: white;
         }
-        
+
         /* 面板内容 */
         .panel-content {
-            max-height: 280px;
+            max-height: 140px;
             overflow: hidden;
-            transition: max-height 0.25s ease-out;
+            transition: max-height 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
         }
-        
+
         .panel-content.collapsed {
             max-height: 0;
         }
-        
+
         /* 功能网格 - 3列 */
         .feature-grid-3 {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            padding: 10px;
+            gap: 3px;
+            padding: 5px;
         }
-        
+
         .feature-btn {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 3px;
+            gap: 1.5px;
             cursor: pointer;
-            padding: 3px;
+            padding: 1.5px;
         }
-        
+
         .btn-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #5A5A5A, #3A3A3A);
-            box-shadow: 
-                2px 2px 5px rgba(0, 0, 0, 0.3),
-                -1px -1px 3px rgba(255, 255, 255, 0.08);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 21px;
+            height: 21px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
             position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
-        
+
         .btn-icon::before {
             content: '';
             position: absolute;
-            top: 2px;
-            left: 2px;
+            top: 1px;
+            left: 1px;
             right: 45%;
             bottom: 45%;
-            background: linear-gradient(145deg, rgba(255,255,255,0.12), transparent);
-            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.3), transparent);
+            border-radius: 3px;
         }
-        
+
+        .btn-icon:hover {
+            transform: scale(1.08);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 4px 12px rgba(0, 122, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-icon:active {
+            transform: scale(0.92);
+        }
+
         .btn-icon.active {
-            background: radial-gradient(circle at 35% 35%, #3399FF, #007AFF);
-            box-shadow: 
-                inset 2px 2px 3px rgba(0, 0, 0, 0.3),
-                inset -1px -1px 3px rgba(255, 255, 255, 0.1),
-                0 0 12px rgba(0, 122, 255, 0.4);
+            background: rgba(0, 122, 255, 0.45);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow:
+                0 0 18px rgba(0, 122, 255, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transform: scale(1.05);
+            border-color: rgba(0, 122, 255, 0.6);
         }
-        
+
         .btn-icon.active::before {
-            background: linear-gradient(145deg, rgba(255,255,255,0.2), transparent);
+            background: linear-gradient(145deg, rgba(255,255,255,0.35), transparent);
         }
-        
+
         .btn-name {
-            font-size: 8px;
+            font-size: 4px;
             color: white;
             text-align: center;
         }
-        
+
         /* ===== 横屏适配 ===== */
         @media screen and (orientation: landscape) {
             .category-panel {
-                width: 240px;
+                width: 120px;
             }
-            
+
             .panel-content {
-                max-height: 350px;
+                max-height: 175px;
             }
-            
+
             .btn-icon {
-                width: 46px;
-                height: 46px;
+                width: 23px;
+                height: 23px;
             }
-            
+
             .btn-name {
-                font-size: 9px;
+                font-size: 4.5px;
             }
         }
     </style>
@@ -280,7 +394,7 @@
     </div>
     
     <!-- 战斗面板 -->
-    <div class="category-panel" id="panel-combat" style="left: 20px; top: 60px;">
+    <div class="category-panel" id="panel-combat" style="left: 10px; top: 30px;">
         <div class="panel-header" data-panel="combat">
             <span class="panel-title blue">⚡ 战斗</span>
             <button class="panel-toggle" onclick="togglePanel('combat')">−</button>
@@ -298,7 +412,7 @@
     </div>
     
     <!-- 移动面板 -->
-    <div class="category-panel" id="panel-movement" style="left: 240px; top: 60px;">
+    <div class="category-panel" id="panel-movement" style="left: 120px; top: 30px;">
         <div class="panel-header" data-panel="movement">
             <span class="panel-title green">✈ 移动</span>
             <button class="panel-toggle" onclick="togglePanel('movement')">−</button>
@@ -316,7 +430,7 @@
     </div>
     
     <!-- 玩家面板 -->
-    <div class="category-panel" id="panel-player" style="left: 20px; top: 280px;">
+    <div class="category-panel" id="panel-player" style="left: 10px; top: 140px;">
         <div class="panel-header" data-panel="player">
             <span class="panel-title orange">👤 玩家</span>
             <button class="panel-toggle" onclick="togglePanel('player')">−</button>
@@ -334,7 +448,7 @@
     </div>
     
     <!-- 视觉面板 -->
-    <div class="category-panel" id="panel-visual" style="left: 240px; top: 280px;">
+    <div class="category-panel" id="panel-visual" style="left: 120px; top: 140px;">
         <div class="panel-header" data-panel="visual">
             <span class="panel-title purple">👁 视觉</span>
             <button class="panel-toggle" onclick="togglePanel('visual')">−</button>
@@ -353,12 +467,26 @@
     
     <div class="hint">💡 每个面板独立拖动 · 点击 − 收起</div>
     
+    <!-- 主控按钮 -->
+    <button class="master-toggle" onclick="toggleAllPanels()">feng</button>
+    
     <script>
         // 状态管理
         const enabledFeatures = new Set();
         
         // 面板层级管理
         let topZIndex = 1000;
+        
+        // 所有面板显示状态
+        let allPanelsVisible = true;
+        
+        // 切换所有面板显示/隐藏
+        function toggleAllPanels() {
+            allPanelsVisible = !allPanelsVisible;
+            document.querySelectorAll('.category-panel').forEach(panel => {
+                panel.style.display = allPanelsVisible ? 'block' : 'none';
+            });
+        }
         
         // 将面板置顶
         function bringToFront(panel) {
@@ -407,12 +535,15 @@
         function togglePanel(panelId) {
             const content = document.getElementById('content-' + panelId);
             const panel = content.parentElement;
-            const btn = content.previousElementSibling.querySelector('.panel-toggle');
+            const header = content.previousElementSibling;
+            const btn = header.querySelector('.panel-toggle');
             
             // 点击收起按钮时也置顶面板
             bringToFront(panel);
             
             content.classList.toggle('collapsed');
+            header.classList.toggle('collapsed-header');
+            panel.classList.toggle('collapsed-panel');
             btn.textContent = content.classList.contains('collapsed') ? '+' : '−';
         }
         
@@ -429,16 +560,17 @@
                 // 置顶当前面板
                 bringToFront(panel);
                 
-                // 确保获取正确的初始位置
-                const rect = panel.getBoundingClientRect();
+                // 从CSS样式中获取当前位置
+                const currentLeft = parseInt(panel.style.left) || 0;
+                const currentTop = parseInt(panel.style.top) || 0;
                 
                 dragState = {
                     isDragging: true,
                     panel: panel,
                     startX: e.clientX,
                     startY: e.clientY,
-                    startLeft: rect.left,
-                    startTop: rect.top
+                    startLeft: currentLeft,
+                    startTop: currentTop
                 };
                 
                 panel.classList.add('dragging');
@@ -453,18 +585,21 @@
                 
                 const touch = e.touches[0];
                 const panel = header.parentElement;
-                const rect = panel.getBoundingClientRect();
                 
                 // 置顶当前面板
                 bringToFront(panel);
+                
+                // 从CSS样式中获取当前位置
+                const currentLeft = parseInt(panel.style.left) || 0;
+                const currentTop = parseInt(panel.style.top) || 0;
                 
                 dragState = {
                     isDragging: true,
                     panel: panel,
                     startX: touch.clientX,
                     startY: touch.clientY,
-                    startLeft: rect.left,
-                    startTop: rect.top
+                    startLeft: currentLeft,
+                    startTop: currentTop
                 };
                 
                 panel.classList.add('dragging');
@@ -479,8 +614,8 @@
             const dx = e.clientX - dragState.startX;
             const dy = e.clientY - dragState.startY;
             
-            let newLeft = Math.max(0, Math.min(window.innerWidth - dragState.panel.offsetWidth, dragState.startLeft + dx));
-            let newTop = Math.max(0, Math.min(window.innerHeight - dragState.panel.offsetHeight, dragState.startTop + dy));
+            let newLeft = dragState.startLeft + dx;
+            let newTop = dragState.startTop + dy;
             
             dragState.panel.style.left = newLeft + 'px';
             dragState.panel.style.top = newTop + 'px';
@@ -494,8 +629,8 @@
             const dx = touch.clientX - dragState.startX;
             const dy = touch.clientY - dragState.startY;
             
-            let newLeft = Math.max(0, Math.min(window.innerWidth - dragState.panel.offsetWidth, dragState.startLeft + dx));
-            let newTop = Math.max(0, Math.min(window.innerHeight - dragState.panel.offsetHeight, dragState.startTop + dy));
+            let newLeft = dragState.startLeft + dx;
+            let newTop = dragState.startTop + dy;
             
             dragState.panel.style.left = newLeft + 'px';
             dragState.panel.style.top = newTop + 'px';

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主控按钮 - 灵动岛风格 -->
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/master_toggle_button"
+    android:layout_width="80dp"
+    android:layout_height="24dp"
+    android:background="@drawable/master_toggle_bg"
+    android:text="feng"
+    android:textColor="#FFFFFF"
+    android:textSize="9sp"
+    android:textStyle="bold"
+    android:textAllCaps="false" />
