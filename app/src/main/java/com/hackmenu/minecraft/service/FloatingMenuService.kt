@@ -6,463 +6,300 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.*
-import android.view.animation.*
 import android.widget.*
 import com.hackmenu.minecraft.R
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
-import android.view.animation.Animation
 import android.view.animation.ScaleAnimation
-import android.view.animation.AlphaAnimation
-import android.view.animation.AnimationSet
-import android.view.animation.TranslateAnimation
-import android.animation.ValueAnimator
+import android.view.animation.Animation
 import android.graphics.Color
-import android.animation.ArgbEvaluator
-import android.text.Editable
-import android.text.TextWatcher
 
 class FloatingMenuService : Service() {
 
     private var windowManager: WindowManager? = null
-    private var floatingView: View? = null
-    private var statusView: View? = null
+    private val panelViews = mutableListOf<View>()
     private var masterToggleView: View? = null
-    private var isMenuExpanded = true
+    private var statusView: View? = null
     private var allPanelsVisible = true
 
-    // 悬浮窗位置
-    private var lastX = 0
-    private var lastY = 0
-    private var firstX = 0
-    private var firstY = 0
-    private var touchSlop = 0
-
-    // 导航标签
-    private val navTabs = listOf("模块", "设置", "HUD", "配置", "宏", "脚本")
-
-    // 黑客功能分类 - 参考图一的功能列表
-    private data class HackCategory(
+    // 所有功能
+    private data class HackFeature(
         val name: String,
-        val icon: String,
+        var enabled: Boolean = false
+    )
+
+    private data class PanelCategory(
+        val id: String,
+        val title: String,
         val color: String,
         val features: List<HackFeature>
     )
 
-    private data class HackFeature(
-        val name: String,
-        var enabled: Boolean = false,
-        val description: String = "",
-        val category: String = ""
-    )
-
-    // 所有功能分类 - 简化为6个核心分类
-    private val hackCategories = listOf(
-        HackCategory("⚡ 战斗", "⚡", "#007AFF", listOf(
-            HackFeature("刀刀暴击", false, "强制暴击", "战斗"),
-            HackFeature("杀戮光环", false, "自动攻击", "战斗"),
-            HackFeature("投弹人", false, "传送攻击", "战斗"),
-            HackFeature("攻击范围", false, "扩展距离", "战斗"),
-            HackFeature("自动防御", false, "自动格挡", "战斗"),
-            HackFeature("无限生命", false, "无敌模式", "战斗")
+    private val panels = listOf(
+        PanelCategory("combat", "⚡ 战斗", "#007AFF", listOf(
+            HackFeature("刀刀暴击"), HackFeature("杀戮光环"), HackFeature("投弹人"),
+            HackFeature("攻击范围"), HackFeature("自动防御"), HackFeature("无限生命")
         )),
-        HackCategory("✈ 移动", "✈", "#34C759", listOf(
-            HackFeature("飞行", false, "自由飞翔", "移动"),
-            HackFeature("速度", false, "加速移动", "移动"),
-            HackFeature("传送", false, "瞬移", "移动"),
-            HackFeature("穿墙", false, "穿透方块", "移动"),
-            HackFeature("高跳", false, "跳得更高", "移动"),
-            HackFeature("蜘蛛爬墙", false, "爬墙", "移动")
+        PanelCategory("movement", "✈ 移动", "#34C759", listOf(
+            HackFeature("飞行"), HackFeature("速度"), HackFeature("传送"),
+            HackFeature("穿墙"), HackFeature("高跳"), HackFeature("蜘蛛爬墙")
         )),
-        HackCategory("👤 玩家", "👤", "#FF9500", listOf(
-            HackFeature("自动工具", false, "智能切换", "玩家"),
-            HackFeature("自动进食", false, "饥饿管理", "玩家"),
-            HackFeature("自动钓鱼", false, "挂机钓鱼", "玩家"),
-            HackFeature("背包整理", false, "自动排序", "玩家"),
-            HackFeature("自动挖矿", false, "矿物挖掘", "玩家"),
-            HackFeature("自动农场", false, "自动收割", "玩家")
+        PanelCategory("player", "👤 玩家", "#FF9500", listOf(
+            HackFeature("自动工具"), HackFeature("自动进食"), HackFeature("自动钓鱼"),
+            HackFeature("背包整理"), HackFeature("自动挖矿"), HackFeature("自动农场")
         )),
-        HackCategory("👁 视觉", "👁", "#AF52DE", listOf(
-            HackFeature("透视", false, "看穿方块", "视觉"),
-            HackFeature("夜视", false, "最大亮度", "视觉"),
-            HackFeature("轨迹线", false, "实体连线", "视觉"),
-            HackFeature("自由视角", false, "灵魂出窍", "视觉"),
-            HackFeature("缩放", false, "望远功能", "视觉"),
-            HackFeature("无雾", false, "移除迷雾", "视觉")
-        )),
-        HackCategory("🌐 世界", "🌐", "#FF3B30", listOf(
-            HackFeature("自动建造", false, "建筑复制", "世界"),
-            HackFeature("物品复制", false, "复制物品", "世界"),
-            HackFeature("时间控制", false, "改变时间", "世界"),
-            HackFeature("天气控制", false, "改变天气", "世界"),
-            HackFeature("生物生成", false, "生成生物", "世界"),
-            HackFeature("自动寻路", false, "Baritone", "世界")
-        )),
-        HackCategory("⚙️ 杂项", "⚙️", "#8E8E93", listOf(
-            HackFeature("游戏速度", false, "时间倍率", "杂项"),
-            HackFeature("防火", false, "免疫火焰", "杂项"),
-            HackFeature("防溺水", false, "无限氧气", "杂项"),
-            HackFeature("防摔伤", false, "无摔落伤害", "杂项"),
-            HackFeature("防凋零", false, "免疫凋零", "杂项"),
-            HackFeature("自动整理", false, "库存管理", "杂项")
+        PanelCategory("visual", "👁 视觉", "#AF52DE", listOf(
+            HackFeature("透视"), HackFeature("夜视"), HackFeature("轨迹线"),
+            HackFeature("自由视角"), HackFeature("缩放"), HackFeature("无雾")
         ))
     )
 
-    // 所有功能列表（扁平化）
-    private val allFeatures: List<HackFeature> = hackCategories.flatMap { it.features }
-
     override fun onCreate() {
         super.onCreate()
-        initFloatingWindow()
-        initStatusWindow()
-        initMasterToggle()
-    }
-
-    override fun onBind(intent: android.content.Intent?): android.os.IBinder? {
-        return null
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun initFloatingWindow() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        initMasterToggle()
+        initStatusPanel()
+        initPanels()
+    }
 
-        val inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        
-        // 根据屏幕方向选择布局
-        val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val layoutId = if (isLandscape) R.layout.floating_menu_land else R.layout.floating_menu
-        floatingView = inflater.inflate(layoutId, null)
+    override fun onBind(intent: android.content.Intent?): android.os.IBinder? = null
 
-        // 设置悬浮窗参数
-        val params = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT
-            )
-        } else {
-            WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_PHONE,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT
-            )
-        }
+    // 初始化灵动岛主控按钮
+    @SuppressLint("ClickableViewAccessibility")
+    private fun initMasterToggle() {
+        val button = Button(this)
+        button.text = "feng"
+        button.setTextColor(Color.WHITE)
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
+        button.setTypeface(null, android.graphics.Typeface.BOLD)
+        button.setAllCaps(false)
 
-        params.gravity = Gravity.TOP or Gravity.START
-        params.x = 0
-        params.y = 100
+        val bg = GradientDrawable()
+        bg.setColor(Color.parseColor("#40FF6B6B"))
+        bg.cornerRadius = 12f
+        bg.setStroke(1, Color.parseColor("#4DFF6B6B"))
+        button.background = bg
 
-        windowManager?.addView(floatingView, params)
+        val params = createParams()
+        params.width = dp(80)
+        params.height = dp(24)
+        params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        params.y = dp(8)
 
-        // 初始化导航标签
-        val navTabsContainer = floatingView?.findViewById<LinearLayout>(R.id.nav_tabs)
-        navTabsContainer?.let { container ->
-            navTabs.forEachIndexed { index, tab ->
-                val tabView = createNavTab(tab, index == 0)
-                tabView.setOnClickListener {
-                    // 切换选中状态
-                    for (i in 0 until container.childCount) {
-                        val child = container.getChildAt(i)
-                        child.isSelected = (i == index)
-                    }
-                    // 可以根据不同标签显示不同内容
-                }
-                container.addView(tabView)
-            }
-        }
+        windowManager?.addView(button, params)
+        masterToggleView = button
 
-        // 初始化功能网格
-        val featuresGrid = floatingView?.findViewById<GridLayout>(R.id.features_grid)
-        featuresGrid?.let { grid ->
-            // 添加功能卡片
-            hackCategories.forEach { category ->
-                val cardView = createFeatureCard(category)
-                val params = GridLayout.LayoutParams()
-                params.width = 0
-                params.height = GridLayout.LayoutParams.WRAP_CONTENT
-                params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1f)
-                cardView.layoutParams = params
-                grid.addView(cardView)
-            }
-        }
-
-        // 搜索功能
-        val searchInput = floatingView?.findViewById<EditText>(R.id.search_input)
-        searchInput?.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                filterFeatures(s?.toString() ?: "")
-            }
-            override fun afterTextChanged(s: Editable?) {}
-        })
-
-        // 拖动监听
-        val rootView = floatingView?.findViewById<LinearLayout>(R.id.root_container)
-        val toggleButton = floatingView?.findViewById<ImageView>(R.id.toggle_button)
-        val menuContainer = floatingView?.findViewById<ScrollView>(R.id.menu_container)
-
-        rootView?.setOnTouchListener(object : View.OnTouchListener {
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                when (event?.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        firstX = params.x
-                        firstY = params.y
-                        lastX = event.rawX.toInt()
-                        lastY = event.rawY.toInt()
-                        touchSlop = 0
-                        return true
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        val dx = event.rawX.toInt() - lastX
-                        val dy = event.rawY.toInt() - lastY
-                        params.x += dx
-                        params.y += dy
-                        windowManager?.updateViewLayout(floatingView, params)
-                        lastX = event.rawX.toInt()
-                        lastY = event.rawY.toInt()
-                        return true
-                    }
-                    MotionEvent.ACTION_UP -> {
-                        return true
-                    }
-                }
-                return false
-            }
-        })
-
-        // 开关按钮点击
-        toggleButton?.setOnClickListener {
-            toggleMenu(menuContainer, toggleButton)
+        button.setOnClickListener {
+            allPanelsVisible = !allPanelsVisible
+            panelViews.forEach { it.visibility = if (allPanelsVisible) View.VISIBLE else View.GONE }
         }
     }
 
-    // 创建导航标签
-    private fun createNavTab(text: String, selected: Boolean): TextView {
-        val textView = TextView(this)
-        textView.text = text
-        textView.setTextColor(if (selected) Color.WHITE else Color.parseColor("#8E8E93"))
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        textView.setPadding(16, 8, 16, 8)
-        textView.setBackgroundResource(R.drawable.nav_tab_bg)
-        textView.isSelected = selected
-        return textView
-    }
-
-    // 创建功能卡片
-    @SuppressLint("SetTextI18n")
-    private fun createFeatureCard(category: HackCategory): View {
-        val inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        val cardView = inflater.inflate(R.layout.feature_card, null)
-
-        val titleText = cardView.findViewById<TextView>(R.id.category_title)
-        titleText.text = category.name
-
-        // 设置标题颜色
-        try {
-            titleText.setTextColor(Color.parseColor(category.color))
-        } catch (e: Exception) {
-            titleText.setTextColor(Color.parseColor("#007AFF"))
-        }
-
-        // 添加功能按钮
-        val buttonsGrid = cardView.findViewById<GridLayout>(R.id.feature_buttons_grid)
-        category.features.forEach { feature ->
-            val button = createFeatureButton(feature)
-            buttonsGrid.addView(button)
-        }
-
-        return cardView
-    }
-
-    // 创建功能按钮 - 毛玻璃风格圆角正方形
-    @SuppressLint("SetTextI18n", "UseCompatLoadingForDrawables")
-    private fun createFeatureButton(feature: HackFeature): LinearLayout {
+    // 初始化状态面板（右上角）
+    private fun initStatusPanel() {
         val container = LinearLayout(this)
         container.orientation = LinearLayout.VERTICAL
-        container.gravity = Gravity.CENTER
+        container.setPadding(dp(5), dp(5), dp(5), dp(5))
 
-        // 设置按钮大小 - 缩小一半
-        val size = 40
-        val params = GridLayout.LayoutParams()
-        params.width = size
-        params.height = GridLayout.LayoutParams.WRAP_CONTENT
-        container.layoutParams = params
-        container.setPadding(2, 2, 2, 4)
+        val bg = GradientDrawable()
+        bg.setColor(Color.parseColor("#14282828"))
+        bg.cornerRadius = dp(7).toFloat()
+        bg.setStroke(1, Color.parseColor("#2DFFFFFF"))
+        container.background = bg
 
-        // 圆角正方形按钮 - 毛玻璃风格
-        val iconButton = View(this)
-        val iconSize = 27 // 缩小一半
-        val iconParams = LinearLayout.LayoutParams(iconSize, iconSize)
-        iconButton.layoutParams = iconParams
+        val title = TextView(this)
+        title.text = "⚡ 已启用 (0)"
+        title.setTextColor(Color.parseColor("#007AFF"))
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 5.5f)
+        title.setPadding(dp(3), dp(3), dp(3), dp(3))
+        container.addView(title)
 
-        // 根据状态设置毛玻璃背景
-        updateButtonNeumorphismStyle(iconButton, feature.enabled)
+        val params = createParams()
+        params.width = dp(75)
+        params.gravity = Gravity.TOP or Gravity.END
+        params.y = dp(8)
+        params.x = dp(8)
 
-        // 功能名称
-        val nameText = TextView(this)
-        nameText.text = feature.name
-        nameText.setTextColor(Color.parseColor("#FFFFFF"))
-        nameText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8f)
-        nameText.gravity = Gravity.CENTER
-        nameText.maxLines = 1
+        windowManager?.addView(container, params)
+        statusView = container
+    }
 
-        container.addView(iconButton)
-        container.addView(nameText)
+    // 初始化所有独立面板
+    @SuppressLint("ClickableViewAccessibility")
+    private fun initPanels() {
+        val positions = listOf(
+            Pair(dp(10), dp(30)),
+            Pair(dp(120), dp(30)),
+            Pair(dp(10), dp(140)),
+            Pair(dp(120), dp(140))
+        )
 
-        // 点击事件
-        container.setOnClickListener {
-            feature.enabled = !feature.enabled
+        panels.forEachIndexed { index, panel ->
+            val panelView = createPanel(panel)
+            val params = createParams()
+            params.width = dp(100)
+            params.gravity = Gravity.TOP or Gravity.START
+            params.x = positions[index].first
+            params.y = positions[index].second
 
-            // 更新毛玻璃样式
-            updateButtonNeumorphismStyle(iconButton, feature.enabled)
+            windowManager?.addView(panelView, params)
+            panelViews.add(panelView)
 
-            // 缩放动画 - Q弹效果
-            val scaleAnimation = ScaleAnimation(
-                0.92f, 1.08f, 0.92f, 1.08f,
-                Animation.RELATIVE_TO_SELF, 0.5f,
-                Animation.RELATIVE_TO_SELF, 0.5f
-            )
-            scaleAnimation.duration = 200
-            scaleAnimation.repeatCount = 1
-            scaleAnimation.repeatMode = Animation.REVERSE
-            iconButton.startAnimation(scaleAnimation)
+            // 拖动功能
+            val header = panelView.findViewWithTag<LinearLayout>("header")
+            var lastX = 0
+            var lastY = 0
 
-            // 更新状态面板
-            updateStatusPanel()
+            header?.setOnTouchListener { _, event ->
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        lastX = event.rawX.toInt()
+                        lastY = event.rawY.toInt()
+                        true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = (event.rawX.toInt() - lastX)
+                        val dy = (event.rawY.toInt() - lastY)
+                        
+                        params.x += dx
+                        params.y += dy
+                        windowManager?.updateViewLayout(panelView, params)
+                        
+                        lastX = event.rawX.toInt()
+                        lastY = event.rawY.toInt()
+                        true
+                    }
+                    else -> false
+                }
+            }
+        }
+    }
+
+    // 创建单个面板
+    private fun createPanel(panel: PanelCategory): LinearLayout {
+        val container = LinearLayout(this)
+        container.orientation = LinearLayout.VERTICAL
+        container.setPadding(dp(5), dp(5), dp(5), dp(5))
+
+        val bg = GradientDrawable()
+        bg.setColor(Color.parseColor("#14282828"))
+        bg.cornerRadius = dp(7).toFloat()
+        bg.setStroke(1, Color.parseColor("#2DFFFFFF"))
+        container.background = bg
+
+        // 标题栏
+        val header = LinearLayout(this)
+        header.orientation = LinearLayout.HORIZONTAL
+        header.gravity = Gravity.CENTER_VERTICAL
+        header.tag = "header"
+        
+        val headerBg = GradientDrawable()
+        headerBg.setColor(Color.parseColor("#0DFFFFFF"))
+        headerBg.cornerRadius = dp(7).toFloat()
+        header.background = headerBg
+        header.setPadding(dp(3), dp(3), dp(3), dp(3))
+
+        val title = TextView(this)
+        title.text = panel.title
+        title.setTextColor(Color.parseColor(panel.color))
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7f)
+        title.setTypeface(null, android.graphics.Typeface.BOLD)
+        header.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+        val toggleBtn = Button(this)
+        toggleBtn.text = "−"
+        toggleBtn.setTextColor(Color.parseColor("#8E8E93"))
+        toggleBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7f)
+        toggleBtn.setPadding(0, 0, 0, 0)
+        
+        val btnBg = GradientDrawable()
+        btnBg.setColor(Color.parseColor("#1AFFFFFF"))
+        btnBg.cornerRadius = dp(3).toFloat()
+        toggleBtn.background = btnBg
+        toggleBtn.layoutParams = LinearLayout.LayoutParams(dp(11), dp(11))
+        header.addView(toggleBtn)
+
+        container.addView(header)
+
+        // 功能网格
+        val grid = GridLayout(this)
+        grid.columnCount = 3
+        grid.rowCount = 2
+        grid.setPadding(dp(3), dp(3), dp(3), dp(3))
+
+        panel.features.forEach { feature ->
+            val btnContainer = LinearLayout(this)
+            btnContainer.orientation = LinearLayout.VERTICAL
+            btnContainer.gravity = Gravity.CENTER
+            btnContainer.setPadding(dp(2), dp(2), dp(2), dp(2))
+            btnContainer.layoutParams = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f))
+
+            val icon = View(this)
+            val iconBg = GradientDrawable()
+            iconBg.setColor(Color.parseColor("#2DFFFFFF"))
+            iconBg.cornerRadius = dp(4).toFloat()
+            iconBg.setStroke(1, Color.parseColor("#33FFFFFF"))
+            icon.background = iconBg
+            icon.layoutParams = LinearLayout.LayoutParams(dp(21), dp(21))
+            
+            icon.setOnClickListener {
+                feature.enabled = !feature.enabled
+                val newBg = GradientDrawable()
+                if (feature.enabled) {
+                    newBg.setColor(Color.parseColor("#59007AFF"))
+                    newBg.setStroke(1, Color.parseColor("#99007AFF"))
+                } else {
+                    newBg.setColor(Color.parseColor("#2DFFFFFF"))
+                    newBg.setStroke(1, Color.parseColor("#33FFFFFF"))
+                }
+                newBg.cornerRadius = dp(4).toFloat()
+                icon.background = newBg
+                
+                // Q弹动画
+                val scale = ScaleAnimation(0.92f, 1.08f, 0.92f, 1.08f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f)
+                scale.duration = 200
+                scale.repeatCount = 1
+                scale.repeatMode = Animation.REVERSE
+                icon.startAnimation(scale)
+                
+                updateStatusPanel()
+            }
+
+            val name = TextView(this)
+            name.text = feature.name.substring(0, 1.coerceAtMost(feature.name.length))
+            name.setTextColor(Color.WHITE)
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 4f)
+            name.gravity = Gravity.CENTER
+
+            btnContainer.addView(icon)
+            btnContainer.addView(name)
+            grid.addView(btnContainer)
+        }
+
+        container.addView(grid)
+
+        // 收起/展开
+        toggleBtn.setOnClickListener {
+            grid.visibility = if (grid.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            toggleBtn.text = if (grid.visibility == View.VISIBLE) "−" else "+"
         }
 
         return container
     }
 
-    // 更新按钮的新拟态样式
-    @SuppressLint("UseCompatLoadingForDrawables")
-    private fun updateButtonNeumorphismStyle(button: View, enabled: Boolean) {
-        if (enabled) {
-            // 激活状态 - 凹陷效果（蓝色发光）
-            button.background = resources.getDrawable(R.drawable.feature_button_neumorphism_pressed, null)
-        } else {
-            // 未激活状态 - 凸起效果（灰色高光）
-            button.background = resources.getDrawable(R.drawable.feature_button_neumorphism, null)
-        }
-    }
-
-    // 过滤功能
-    private fun filterFeatures(query: String) {
-        if (query.isEmpty()) {
-            // 显示所有
-            return
-        }
-        // 简单的搜索实现
-    }
-
-    // 切换菜单显示/隐藏
-    private fun toggleMenu(menuContainer: ScrollView?, toggleButton: ImageView) {
-        isMenuExpanded = !isMenuExpanded
-
-        if (isMenuExpanded) {
-            menuContainer?.visibility = View.VISIBLE
-            toggleButton.setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
-        } else {
-            menuContainer?.visibility = View.GONE
-            toggleButton.setImageResource(android.R.drawable.ic_menu_more)
-        }
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun initStatusWindow() {
-        val inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        statusView = inflater.inflate(R.layout.status_panel, null)
-
-        // 设置状态栏参数（右上角）
-        val params = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT
-            )
-        } else {
-            WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_PHONE,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT
-            )
-        }
-
-        params.gravity = Gravity.TOP or Gravity.END
-        params.x = 0
-        params.y = 100
-
-        windowManager?.addView(statusView, params)
-
-        // 初始隐藏
-        statusView?.visibility = View.GONE
-
-        // 点击可拖动
-        statusView?.setOnTouchListener(object : View.OnTouchListener {
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                return true
-            }
-        })
-    }
-
-    // 更新状态面板
-    @SuppressLint("SetTextI18n")
     private fun updateStatusPanel() {
-        val enabledFeatures = allFeatures.filter { it.enabled }
-        val statusContainer = statusView?.findViewById<LinearLayout>(R.id.status_container)
-
-        statusContainer?.removeAllViews()
-
-        if (enabledFeatures.isEmpty()) {
-            statusView?.visibility = View.GONE
-            return
-        }
-
-        statusView?.visibility = View.VISIBLE
-
-        val titleText = TextView(this)
-        titleText.text = "已启用 (${enabledFeatures.size})"
-        titleText.setTextColor(Color.parseColor("#007AFF"))
-        titleText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-        titleText.setPadding(8, 4, 8, 4)
-        statusContainer?.addView(titleText)
-
-        enabledFeatures.forEach { feature ->
-            val tagText = TextView(this)
-            tagText.text = "• ${feature.name}"
-            tagText.setTextColor(Color.WHITE)
-            tagText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            tagText.setPadding(8, 2, 8, 2)
-            statusContainer?.addView(tagText)
-        }
+        val enabledCount = panels.sumOf { p -> p.features.count { it.enabled } }
+        val titleView = (statusView as? LinearLayout)?.getChildAt(0) as? TextView
+        titleView?.text = "⚡ 已启用 ($enabledCount)"
     }
 
-    // 初始化主控按钮
-    @SuppressLint("ClickableViewAccessibility")
-    private fun initMasterToggle() {
-        val inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        masterToggleView = inflater.inflate(R.layout.master_toggle, null)
-
-        // 设置主控按钮参数（底部居中）
-        val params = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    private fun createParams(): WindowManager.LayoutParams {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
             )
         } else {
@@ -470,35 +307,20 @@ class FloatingMenuService : Service() {
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_PHONE,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
             )
         }
+    }
 
-        params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        params.y = 8
-
-        windowManager?.addView(masterToggleView, params)
-
-        // 点击切换所有面板显示/隐藏
-        masterToggleView?.setOnClickListener {
-            allPanelsVisible = !allPanelsVisible
-            floatingView?.visibility = if (allPanelsVisible) View.VISIBLE else View.GONE
-            // 状态面板保持显示
-        }
+    private fun dp(value: Int): Int {
+        return (value * resources.displayMetrics.density).toInt()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        if (floatingView != null) {
-            windowManager?.removeView(floatingView)
-        }
-        if (statusView != null) {
-            windowManager?.removeView(statusView)
-        }
-        if (masterToggleView != null) {
-            windowManager?.removeView(masterToggleView)
-        }
+        panelViews.forEach { windowManager?.removeView(it) }
+        masterToggleView?.let { windowManager?.removeView(it) }
+        statusView?.let { windowManager?.removeView(it) }
     }
 }
