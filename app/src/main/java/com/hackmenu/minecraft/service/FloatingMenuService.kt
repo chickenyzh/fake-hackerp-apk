@@ -124,7 +124,11 @@ class FloatingMenuService : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
         val inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        floatingView = inflater.inflate(R.layout.floating_menu, null)
+        
+        // 根据屏幕方向选择布局
+        val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val layoutId = if (isLandscape) R.layout.floating_menu_land else R.layout.floating_menu
+        floatingView = inflater.inflate(layoutId, null)
 
         // 设置悬浮窗参数
         val params = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
