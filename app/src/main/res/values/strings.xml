@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">MC黑客菜单</string>
+    <string name="menu_title">黑客菜单</string>
+    <string name="toggle_menu">展开/收起</string>
+    <string name="app_description">Minecraft黑客功能集合</string>
+    <string name="instruction">点击按钮启动悬浮窗\n可以自由拖动到任意位置</string>
+    <string name="permission_hint">请授予悬浮窗权限以使用此应用</string>
+    <string name="status_title">已开启: 0</string>
+</resources>

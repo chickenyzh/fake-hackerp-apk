@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    
+    <!-- 背景圆 -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M60,10 A50,50 0 1,1 60,110 A50,50 0 1,1 60,10" />
+    
+    <!-- 发光边框 -->
+    <path
+        android:strokeColor="#4A00E0"
+        android:strokeWidth="2"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M60,10 A50,50 0 1,1 60,110 A50,50 0 1,1 60,10" />
+    
+    <!-- 黑客符号 - 类似代码符号 -->
+    <path
+        android:fillColor="#7B68EE"
+        android:pathData="M35,45 L50,60 L35,75"
+        android:strokeColor="#7B68EE"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd" />
+    
+    <path
+        android:fillColor="#7B68EE"
+        android:pathData="M85,45 L70,60 L85,75"
+        android:strokeColor="#7B68EE"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd" />
+    
+    <!-- 中间斜线 -->
+    <path
+        android:strokeColor="#7B68EE"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M65,40 L55,80" />
+    
+</vector>
