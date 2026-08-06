@@ -25,4 +25,7 @@
     <!-- 边框色 -->
     <color name="border_light">#33FFFFFF</color>
     <color name="border_dark">#48484A</color>
+    
+    <!-- 启动图标背景 -->
+    <color name="launcher_background">#1C1C1E</color>
 </resources>
